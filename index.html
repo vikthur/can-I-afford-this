@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Can I Afford This?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --cream:#f6f2eb;
+  --paper:#faf8f4;
+  --ink:#19160f;
+  --ink2:#48443c;
+  --ink3:#8c887f;
+  --ink4:#c0bbb3;
+  --copper:#b5702a;
+  --copper-l:#d4904a;
+  --copper-bg:#fdf0e2;
+  --green:#246040;
+  --green-l:#2e8a5a;
+  --green-bg:#e8f5ee;
+  --amber:#b87010;
+  --amber-bg:#fef5e0;
+  --red:#9e2e2e;
+  --red-l:#c44040;
+  --red-bg:#fdeaea;
+  --blue:#1e4a8a;
+  --blue-bg:#eaf0fc;
+  --border:#ddd6c8;
+  --border2:#c8c0b0;
+  --shadow:rgba(25,22,15,0.07);
+  --radius:8px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;position:relative}
+
+/* Paper texture */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.6}
+
+/* ─── Layout ─── */
+.page{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:0 32px 80px}
+
+@media(max-width:600px){.page{padding:0 16px 60px}}
+
+/* ─── Header ─── */
+.header{padding:36px 0 0}
+.header-flag{font-size:11px;font-weight:500;letter-spacing:3.5px;text-transform:uppercase;color:var(--copper);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.header-flag::before{content:'';display:inline-block;width:20px;height:2px;background:var(--copper)}
+.header-h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(38px,5.5vw,62px);font-weight:700;line-height:1.03;letter-spacing:-1.5px;color:var(--ink);margin-bottom:12px}
+.header-h1 em{font-style:italic;color:var(--copper)}
+.header-sub{font-size:15px;color:var(--ink3);font-weight:300;line-height:1.6;max-width:500px;margin-bottom:28px}
+.header-divider{height:1px;background:linear-gradient(90deg,var(--copper) 0%,var(--border) 55%,transparent 100%);margin-bottom:32px}
+
+/* ─── Form Card ─── */
+.card{background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 2px 24px var(--shadow),0 0 0 1px rgba(255,255,255,.5) inset;overflow:hidden;margin-bottom:24px}
+.card-body{padding:32px 36px}
+@media(max-width:600px){.card-body{padding:22px 18px}}
+
+/* ─── Section labels ─── */
+.section-label{font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--ink3);display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.section-label .num{width:20px;height:20px;border-radius:50%;background:var(--copper);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+
+/* ─── Country selector ─── */
+.country-search-wrap{position:relative;margin-bottom:10px}
+.country-search-wrap .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none}
+.country-search{width:100%;padding:12px 14px 12px 42px;background:var(--cream);border:1.5px solid var(--border2);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+.country-search:focus{border-color:var(--copper);box-shadow:0 0 0 3px rgba(181,112,42,.1);background:#fff}
+.country-search::placeholder{color:var(--ink4)}
+
+.country-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--paper);border:1.5px solid var(--copper);border-radius:6px;box-shadow:0 8px 32px rgba(25,22,15,.12);z-index:100;max-height:240px;overflow-y:auto;display:none}
+.country-dropdown.open{display:block}
+.country-option{padding:10px 14px;cursor:pointer;font-size:14px;color:var(--ink2);display:flex;align-items:center;gap:10px;transition:background .1s}
+.country-option:hover,.country-option.highlighted{background:var(--copper-bg)}
+.country-option.selected{background:var(--copper-bg);font-weight:500;color:var(--copper)}
+.country-flag{font-size:18px;flex-shrink:0}
+.country-name{flex:1}
+.country-currency-tag{font-size:11px;color:var(--ink4);font-family:'DM Sans',monospace;background:var(--cream);padding:2px 6px;border-radius:3px;border:1px solid var(--border)}
+
+.selected-country-display{background:var(--copper-bg);border:1.5px solid #e0b070;border-radius:6px;padding:12px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s}
+.selected-country-display:hover{border-color:var(--copper)}
+.selected-flag{font-size:24px}
+.selected-info{flex:1}
+.selected-name{font-size:15px;font-weight:600;color:var(--ink)}
+.selected-currency{font-size:12px;color:var(--copper);font-weight:500;letter-spacing:.5px}
+.change-btn{font-size:11px;color:var(--copper);cursor:pointer;text-decoration:underline;font-weight:500}
+
+/* ─── What you want ─── */
+.purchase-input-wrap{position:relative}
+.purchase-input{width:100%;padding:14px 16px 14px 46px;background:var(--cream);border:1.5px solid var(--border2);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s;resize:none}
+.purchase-input:focus{border-color:var(--copper);box-shadow:0 0 0 3px rgba(181,112,42,.1);background:#fff}
+.purchase-input::placeholder{color:var(--ink4)}
+.purchase-icon{position:absolute;left:14px;top:15px;font-size:18px;pointer-events:none}
+.purchase-examples{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.example-chip{font-size:11px;padding:4px 10px;border:1px solid var(--border2);border-radius:100px;color:var(--ink3);cursor:pointer;background:var(--cream);transition:all .15s;user-select:none}
+.example-chip:hover{border-color:var(--copper);color:var(--copper);background:var(--copper-bg)}
+
+/* ─── Fields grid ─── */
+.fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:580px){.fields-grid{grid-template-columns:1fr}}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink2)}
+.field-hint{font-size:10.5px;color:var(--ink3);line-height:1.4}
+.input-wrap{position:relative}
+.input-pre{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:600;color:var(--ink3);pointer-events:none;user-select:none;min-width:36px;justify-content:flex-end;border-right:1px solid var(--border);background:var(--cream);border-radius:6px 0 0 6px}
+.input-wrap input{width:100%;padding:12px 14px 12px 50px;background:var(--cream);border:1.5px solid var(--border2);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s;-moz-appearance:textfield}
+.input-wrap input::-webkit-outer-spin-button,.input-wrap input::-webkit-inner-spin-button{-webkit-appearance:none}
+.input-wrap input:focus{border-color:var(--copper);box-shadow:0 0 0 3px rgba(181,112,42,.1);background:#fff}
+.input-wrap input:focus ~ .input-pre,.input-wrap input:focus + .input-pre{border-color:var(--copper)}
+.input-wrap .input-pre{z-index:1}
+
+/* Credit score bar */
+.score-bar-wrap{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:6px}
+.score-bar-fill{height:100%;border-radius:2px;transition:width .4s ease,background .4s}
+.score-label{font-size:10.5px;margin-top:4px;height:15px;transition:color .3s}
+
+/* Payment method tabs */
+.pay-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0}
+.pay-tab{border:1.5px solid var(--border2);border-radius:6px;padding:12px 10px;text-align:center;cursor:pointer;background:var(--cream);transition:all .15s;user-select:none}
+.pay-tab:hover{border-color:var(--copper-l)}
+.pay-tab.active{border-color:var(--copper);background:var(--copper-bg);box-shadow:0 0 0 2px rgba(181,112,42,.1)}
+.pay-tab-icon{font-size:20px;margin-bottom:4px}
+.pay-tab-name{font-size:12px;font-weight:600;color:var(--ink2);letter-spacing:.3px}
+.pay-tab-sub{font-size:10px;color:var(--ink3);margin-top:2px}
+
+/* ─── Analyze button ─── */
+.analyze-btn{width:100%;background:var(--ink);color:var(--cream);border:none;border-radius:6px;padding:16px;font-family:'Playfair Display',serif;font-size:20px;font-weight:700;font-style:italic;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;transition:all .2s;box-shadow:0 4px 20px var(--shadow);position:relative;overflow:hidden;letter-spacing:.2px}
+.analyze-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(181,112,42,.2) 0%,transparent 50%);opacity:0;transition:opacity .3s}
+.analyze-btn:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(25,22,15,.18)}
+.analyze-btn:hover::after{opacity:1}
+.analyze-btn:active{transform:translateY(0)}
+.analyze-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.spinner{width:18px;height:18px;border:2px solid rgba(246,242,235,.3);border-top-color:var(--cream);border-radius:50%;animation:spin .7s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── Results ─── */
+.results{display:none;animation:up .4s ease}
+.results.show{display:block}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── Verdict ─── */
+.verdict{border-radius:var(--radius);padding:32px 36px;margin-bottom:20px;border:1px solid transparent;position:relative;overflow:hidden}
+@media(max-width:600px){.verdict{padding:22px 20px}}
+.verdict::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.verdict.safe{background:var(--green-bg);border-color:#aadcbe}
+.verdict.safe::before{background:linear-gradient(90deg,var(--green),var(--green-l))}
+.verdict.caution{background:var(--amber-bg);border-color:#f0d08a}
+.verdict.caution::before{background:linear-gradient(90deg,var(--amber),#e09a28)}
+.verdict.risky{background:var(--red-bg);border-color:#f0aaaa}
+.verdict.risky::before{background:linear-gradient(90deg,var(--red),var(--red-l))}
+
+.verdict-top{display:flex;align-items:flex-start;gap:18px;margin-bottom:20px}
+.verdict-emoji{font-size:48px;line-height:1;flex-shrink:0;filter:drop-shadow(0 2px 6px rgba(0,0,0,.1))}
+.verdict-body{flex:1}
+.verdict-tag{font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;margin-bottom:5px}
+.verdict.safe .verdict-tag{color:var(--green)}
+.verdict.caution .verdict-tag{color:var(--amber)}
+.verdict.risky .verdict-tag{color:var(--red)}
+.verdict-title{font-family:'Playfair Display',serif;font-size:clamp(22px,4vw,34px);font-weight:700;line-height:1.1;letter-spacing:-.5px;color:var(--ink);margin-bottom:6px}
+.verdict-desc{font-size:14px;color:var(--ink2);line-height:1.55;font-weight:300}
+
+/* Score ring */
+.score-ring-wrap{display:flex;align-items:center;gap:16px;padding:16px 20px;background:rgba(255,255,255,.5);border-radius:6px;border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(4px)}
+.score-ring{position:relative;width:56px;height:56px;flex-shrink:0}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--ink)}
+.score-details{flex:1}
+.score-detail-row{display:flex;gap:16px;flex-wrap:wrap}
+.score-chip{font-size:12px;font-weight:500;color:var(--ink2);display:flex;align-items:center;gap:5px}
+.score-chip-dot{width:6px;height:6px;border-radius:50%}
+
+/* ─── Metrics ─── */
+.metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:600px){.metrics-grid{grid-template-columns:1fr 1fr}}
+.metric{background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:0 1px 8px var(--shadow);transition:box-shadow .2s}
+.metric:hover{box-shadow:0 4px 16px var(--shadow)}
+.metric-label{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px}
+.metric-val{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--ink);line-height:1;margin-bottom:5px}
+.metric-sub{font-size:11px;color:var(--ink3);line-height:1.4}
+.metric-bar{height:3px;background:var(--border);border-radius:2px;margin-top:10px;overflow:hidden}
+.metric-bar-fill{height:100%;border-radius:2px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+
+/* ─── Advice ─── */
+.advice-card{background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);padding:32px 36px;box-shadow:0 2px 24px var(--shadow)}
+@media(max-width:600px){.advice-card{padding:22px 18px}}
+.advice-header{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.advice-header-bar{width:3px;height:26px;background:var(--copper);border-radius:2px;flex-shrink:0}
+.advice-header-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--ink)}
+.advice-header-sub{font-size:13px;color:var(--ink3);font-weight:300;margin-top:2px}
+.advice-item{display:flex;gap:14px;padding:14px 16px;border-radius:6px;border-left:3px solid transparent;background:var(--cream);margin-bottom:10px;transition:background .15s}
+.advice-item:last-child{margin-bottom:0}
+.advice-item:hover{background:#eee9df}
+.advice-item.positive{border-color:var(--green)}
+.advice-item.warning{border-color:var(--amber)}
+.advice-item.negative{border-color:var(--red)}
+.advice-item.neutral{border-color:var(--copper)}
+.advice-item.info{border-color:var(--blue)}
+.advice-icon{font-size:20px;flex-shrink:0;margin-top:1px}
+.advice-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.advice-body{font-size:13px;color:var(--ink2);line-height:1.6;font-weight:300}
+
+/* ─── Bottom action ─── */
+.bottom-bar{display:flex;align-items:center;justify-content:space-between;margin-top:24px;flex-wrap:wrap;gap:12px}
+.recalc-btn{display:flex;align-items:center;gap:8px;background:none;border:1.5px solid var(--border2);border-radius:6px;padding:10px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--ink2);cursor:pointer;transition:all .15s}
+.recalc-btn:hover{border-color:var(--ink);color:var(--ink)}
+.disclaimer{font-size:11px;color:var(--ink3);font-style:italic;line-height:1.5;max-width:480px}
+
+/* ─── Tooltip ─── */
+.tooltip-wrap{position:relative;display:inline-flex;align-items:center;gap:4px;cursor:help}
+.tooltip-icon{font-size:11px;color:var(--ink4);width:16px;height:16px;border-radius:50%;border:1px solid var(--ink4);display:inline-flex;align-items:center;justify-content:center;font-weight:600}
+.tooltip-box{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--cream);font-size:11px;font-style:normal;padding:6px 10px;border-radius:4px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:50;max-width:220px;white-space:normal;text-align:center}
+.tooltip-wrap:hover .tooltip-box{opacity:1}
+
+footer{position:relative;z-index:1;text-align:center;padding:20px;font-size:11px;color:var(--ink4);letter-spacing:1px;text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-flag">Personal Finance Tool</div>
+    <h1 class="header-h1">Can I <em>afford</em><br>this purchase?</h1>
+    <p class="header-sub">Enter your financial details and get an honest, data-driven answer — personalised to your country and currency.</p>
+    <div class="header-divider"></div>
+  </header>
+
+  <!-- ═══ FORM ═══ -->
+  <div class="card" id="formCard">
+    <div class="card-body">
+
+      <!-- STEP 1: Country -->
+      <div class="section-label"><span class="num">1</span> Your Country</div>
+      <div style="margin-bottom:24px;position:relative" id="countryPickerWrap">
+
+        <!-- Search box (shown when no country selected / changing) -->
+        <div id="countrySearchBox">
+          <div class="country-search-wrap">
+            <span class="search-icon">🌍</span>
+            <input type="text" class="country-search" id="countrySearch" placeholder="Search country…" autocomplete="off" oninput="filterCountries()" onfocus="openDropdown()" onblur="closeDropdownDelayed()">
+          </div>
+          <div class="country-dropdown" id="countryDropdown"></div>
+        </div>
+
+        <!-- Selected display (hidden initially) -->
+        <div class="selected-country-display" id="selectedCountryDisplay" style="display:none">
+          <div class="selected-flag" id="selFlag">🌍</div>
+          <div class="selected-info">
+            <div class="selected-name" id="selName">—</div>
+            <div class="selected-currency" id="selCurrency">—</div>
+          </div>
+          <span class="change-btn" onclick="changeCountry()">Change</span>
+        </div>
+      </div>
+
+      <!-- STEP 2: What do you want to buy? -->
+      <div class="section-label"><span class="num">2</span> What Do You Want to Buy?</div>
+      <div style="margin-bottom:24px">
+        <div class="purchase-input-wrap">
+          <span class="purchase-icon">🛒</span>
+          <input type="text" class="purchase-input" id="purchaseItem" placeholder="e.g. a second-hand Toyota Corolla, a new iPhone, a beach holiday in Bali…" maxlength="120">
+        </div>
+        <div class="purchase-examples" id="exampleChips">
+          <span class="example-chip" onclick="setExample(this)">🚗 Used Car</span>
+          <span class="example-chip" onclick="setExample(this)">🏠 House</span>
+          <span class="example-chip" onclick="setExample(this)">💻 Laptop</span>
+          <span class="example-chip" onclick="setExample(this)">✈️ Holiday</span>
+          <span class="example-chip" onclick="setExample(this)">📱 Smartphone</span>
+          <span class="example-chip" onclick="setExample(this)">🛋️ Furniture</span>
+          <span class="example-chip" onclick="setExample(this)">🎓 Course / Education</span>
+          <span class="example-chip" onclick="setExample(this)">📈 Investment</span>
+        </div>
+      </div>
+
+      <!-- STEP 3: Your Finances -->
+      <div class="section-label"><span class="num">3</span> Your Monthly Finances</div>
+      <div class="fields-grid" style="margin-bottom:24px">
+
+        <div class="field">
+          <label class="field-label">
+            <span class="tooltip-wrap">Monthly Income
+              <span class="tooltip-icon">?</span>
+              <span class="tooltip-box">Your take-home pay after taxes each month</span>
+            </span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-pre" id="currPre">$</span>
+            <input type="number" id="income" placeholder="0" min="0">
+          </div>
+          <span class="field-hint">Take-home (after tax &amp; deductions)</span>
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span class="tooltip-wrap">Monthly Expenses
+              <span class="tooltip-icon">?</span>
+              <span class="tooltip-box">All regular outgoings — rent, bills, food, subscriptions, transport</span>
+            </span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-pre" id="currPre2">$</span>
+            <input type="number" id="expenses" placeholder="0" min="0">
+          </div>
+          <span class="field-hint">Rent/mortgage, food, bills, transport…</span>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Current Savings</label>
+          <div class="input-wrap">
+            <span class="input-pre" id="currPre3">$</span>
+            <input type="number" id="savings" placeholder="0" min="0">
+          </div>
+          <span class="field-hint">Total accessible savings / cash on hand</span>
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span class="tooltip-wrap">Existing Monthly Debt
+              <span class="tooltip-icon">?</span>
+              <span class="tooltip-box">Loan repayments, credit card minimums, hire purchase — NOT included in expenses above</span>
+            </span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-pre" id="currPre4">$</span>
+            <input type="number" id="debt" placeholder="0" min="0">
+          </div>
+          <span class="field-hint">Car loan, student loan, credit card payments…</span>
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span class="tooltip-wrap">Credit Score
+              <span class="tooltip-icon">?</span>
+              <span class="tooltip-box">Your credit score (optional). Leave blank to skip. Scale: 300–850 or local equivalent</span>
+            </span>
+          </label>
+          <div class="input-wrap" style="position:relative">
+            <input type="number" id="creditScore" placeholder="Optional" min="300" max="999" style="padding-left:14px" oninput="updateCreditBar()">
+          </div>
+          <div class="score-bar-wrap"><div class="score-bar-fill" id="scoreBarFill"></div></div>
+          <div class="score-label" id="scoreLabelText"></div>
+        </div>
+
+        <div class="field" style="align-self:start">
+          <label class="field-label">Monthly Savings Goal</label>
+          <div class="input-wrap">
+            <span class="input-pre" id="currPre5">$</span>
+            <input type="number" id="savingsGoal" placeholder="0" min="0">
+          </div>
+          <span class="field-hint">How much you aim to save per month</span>
+        </div>
+
+      </div>
+
+      <!-- STEP 4: The Purchase -->
+      <div class="section-label"><span class="num">4</span> The Purchase</div>
+      <div class="fields-grid" style="margin-bottom:20px">
+
+        <div class="field">
+          <label class="field-label">Purchase Price</label>
+          <div class="input-wrap">
+            <span class="input-pre" id="currPre6">$</span>
+            <input type="number" id="price" placeholder="0" min="0">
+          </div>
+          <span class="field-hint">Full price of the item or service</span>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Down Payment / Deposit</label>
+          <div class="input-wrap">
+            <span class="input-pre" id="currPre7">$</span>
+            <input type="number" id="downPayment" placeholder="0" min="0">
+          </div>
+          <span class="field-hint">Upfront amount you'd pay today</span>
+        </div>
+
+      </div>
+
+      <!-- Payment method -->
+      <div class="section-label" style="margin-bottom:14px"><span class="num">5</span> How Will You Pay?</div>
+      <div class="pay-tabs" style="margin-bottom:28px">
+        <div class="pay-tab active" id="tab-cash" onclick="selectPayTab('cash')">
+          <div class="pay-tab-icon">💵</div>
+          <div class="pay-tab-name">Cash / Full Payment</div>
+          <div class="pay-tab-sub">Pay in full upfront</div>
+        </div>
+        <div class="pay-tab" id="tab-financing" onclick="selectPayTab('financing')">
+          <div class="pay-tab-icon">📋</div>
+          <div class="pay-tab-name">Financing / Loan</div>
+          <div class="pay-tab-sub">Monthly repayments</div>
+        </div>
+      </div>
+
+      <!-- Loan options (shown when financing selected) -->
+      <div id="loanOptions" style="display:none;margin-bottom:28px">
+        <div class="fields-grid">
+          <div class="field">
+            <label class="field-label">Loan Term (Months)</label>
+            <div class="input-wrap" style="position:relative">
+              <input type="number" id="loanTerm" value="60" min="6" max="360" style="padding-left:14px">
+            </div>
+            <span class="field-hint">e.g. 12, 24, 36, 60, 120…</span>
+          </div>
+          <div class="field">
+            <label class="field-label">Interest Rate (% APR)</label>
+            <div class="input-wrap" style="position:relative">
+              <input type="number" id="loanRate" value="7" min="0" max="40" step="0.1" style="padding-left:14px">
+            </div>
+            <span class="field-hint">Annual percentage rate of your loan</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analyze -->
+      <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">
+        <span id="btnText">Analyse My Purchase</span>
+        <div class="spinner" id="spinner"></div>
+        <span id="btnArrow" style="font-style:normal">→</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ═══ RESULTS ═══ -->
+  <div class="results" id="resultsSection">
+
+    <!-- Verdict -->
+    <div class="verdict" id="verdictCard">
+      <div class="verdict-top">
+        <div class="verdict-emoji" id="verdictEmoji">✅</div>
+        <div class="verdict-body">
+          <div class="verdict-tag" id="verdictTag">Assessment</div>
+          <div class="verdict-title" id="verdictTitle">Loading…</div>
+          <div class="verdict-desc" id="verdictDesc"></div>
+        </div>
+      </div>
+      <!-- Score ring + chips -->
+      <div class="score-ring-wrap">
+        <div class="score-ring">
+          <svg width="56" height="56" viewBox="0 0 56 56">
+            <circle cx="28" cy="28" r="22" fill="none" stroke="#e0d9ce" stroke-width="5"/>
+            <circle cx="28" cy="28" r="22" fill="none" stroke-width="5" stroke-linecap="round" id="scoreArc"
+              stroke-dasharray="138.2" stroke-dashoffset="138.2" style="transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1),stroke .5s"/>
+          </svg>
+          <div class="score-ring-val" id="scoreRingVal">—</div>
+        </div>
+        <div class="score-details">
+          <div style="font-size:11px;color:var(--ink3);font-weight:500;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Affordability Score</div>
+          <div class="score-detail-row" id="scoreChips"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="metrics-grid" id="metricsGrid"></div>
+
+    <!-- Advice -->
+    <div class="advice-card">
+      <div class="advice-header">
+        <div class="advice-header-bar"></div>
+        <div>
+          <div class="advice-header-title">Financial Analysis</div>
+          <div class="advice-header-sub" id="adviceForItem">Personalised guidance for your purchase</div>
+        </div>
+      </div>
+      <div id="adviceItems"></div>
+      <div style="margin-top:16px;padding:12px 16px;background:var(--blue-bg);border:1px solid #b8cef0;border-radius:6px;font-size:11.5px;color:#2a3a6a;line-height:1.6;display:flex;gap:10px">
+        <span style="flex-shrink:0">ℹ️</span>
+        <span>This tool provides general financial guidance for educational purposes only and does not constitute professional financial, legal, or investment advice. Consult a qualified financial adviser before making major financial decisions.</span>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <button class="recalc-btn" onclick="recalculate()">↩ &nbsp;Recalculate</button>
+      <div class="disclaimer">Numbers are estimates. Your actual costs, rates, and circumstances will vary.</div>
+    </div>
+
+  </div>
+
+</div><!-- /page -->
+
+<footer>Can I Afford This · Personal Finance Calculator · Free to use</footer>
+
+<script>
+// ═══════════════════════════════════════════
+// COUNTRY + CURRENCY DATA
+// ═══════════════════════════════════════════
+const COUNTRIES = [
+  {name:'United States',flag:'🇺🇸',code:'US',currency:'USD',symbol:'$',locale:'en-US'},
+  {name:'United Kingdom',flag:'🇬🇧',code:'GB',currency:'GBP',symbol:'£',locale:'en-GB'},
+  {name:'European Union',flag:'🇪🇺',code:'EU',currency:'EUR',symbol:'€',locale:'de-DE'},
+  {name:'Canada',flag:'🇨🇦',code:'CA',currency:'CAD',symbol:'CA$',locale:'en-CA'},
+  {name:'Australia',flag:'🇦🇺',code:'AU',currency:'AUD',symbol:'A$',locale:'en-AU'},
+  {name:'New Zealand',flag:'🇳🇿',code:'NZ',currency:'NZD',symbol:'NZ$',locale:'en-NZ'},
+  {name:'Japan',flag:'🇯🇵',code:'JP',currency:'JPY',symbol:'¥',locale:'ja-JP'},
+  {name:'China',flag:'🇨🇳',code:'CN',currency:'CNY',symbol:'¥',locale:'zh-CN'},
+  {name:'India',flag:'🇮🇳',code:'IN',currency:'INR',symbol:'₹',locale:'en-IN'},
+  {name:'South Korea',flag:'🇰🇷',code:'KR',currency:'KRW',symbol:'₩',locale:'ko-KR'},
+  {name:'Singapore',flag:'🇸🇬',code:'SG',currency:'SGD',symbol:'S$',locale:'en-SG'},
+  {name:'Hong Kong',flag:'🇭🇰',code:'HK',currency:'HKD',symbol:'HK$',locale:'zh-HK'},
+  {name:'United Arab Emirates',flag:'🇦🇪',code:'AE',currency:'AED',symbol:'د.إ',locale:'ar-AE'},
+  {name:'Saudi Arabia',flag:'🇸🇦',code:'SA',currency:'SAR',symbol:'﷼',locale:'ar-SA'},
+  {name:'South Africa',flag:'🇿🇦',code:'ZA',currency:'ZAR',symbol:'R',locale:'en-ZA'},
+  {name:'Nigeria',flag:'🇳🇬',code:'NG',currency:'NGN',symbol:'₦',locale:'en-NG'},
+  {name:'Kenya',flag:'🇰🇪',code:'KE',currency:'KES',symbol:'KSh',locale:'en-KE'},
+  {name:'Egypt',flag:'🇪🇬',code:'EG',currency:'EGP',symbol:'E£',locale:'ar-EG'},
+  {name:'Brazil',flag:'🇧🇷',code:'BR',currency:'BRL',symbol:'R$',locale:'pt-BR'},
+  {name:'Mexico',flag:'🇲🇽',code:'MX',currency:'MXN',symbol:'$',locale:'es-MX'},
+  {name:'Argentina',flag:'🇦🇷',code:'AR',currency:'ARS',symbol:'$',locale:'es-AR'},
+  {name:'Colombia',flag:'🇨🇴',code:'CO',currency:'COP',symbol:'$',locale:'es-CO'},
+  {name:'Chile',flag:'🇨🇱',code:'CL',currency:'CLP',symbol:'$',locale:'es-CL'},
+  {name:'Germany',flag:'🇩🇪',code:'DE',currency:'EUR',symbol:'€',locale:'de-DE'},
+  {name:'France',flag:'🇫🇷',code:'FR',currency:'EUR',symbol:'€',locale:'fr-FR'},
+  {name:'Italy',flag:'🇮🇹',code:'IT',currency:'EUR',symbol:'€',locale:'it-IT'},
+  {name:'Spain',flag:'🇪🇸',code:'ES',currency:'EUR',symbol:'€',locale:'es-ES'},
+  {name:'Netherlands',flag:'🇳🇱',code:'NL',currency:'EUR',symbol:'€',locale:'nl-NL'},
+  {name:'Switzerland',flag:'🇨🇭',code:'CH',currency:'CHF',symbol:'CHF',locale:'de-CH'},
+  {name:'Sweden',flag:'🇸🇪',code:'SE',currency:'SEK',symbol:'kr',locale:'sv-SE'},
+  {name:'Norway',flag:'🇳🇴',code:'NO',currency:'NOK',symbol:'kr',locale:'nb-NO'},
+  {name:'Denmark',flag:'🇩🇰',code:'DK',currency:'DKK',symbol:'kr',locale:'da-DK'},
+  {name:'Poland',flag:'🇵🇱',code:'PL',currency:'PLN',symbol:'zł',locale:'pl-PL'},
+  {name:'Turkey',flag:'🇹🇷',code:'TR',currency:'TRY',symbol:'₺',locale:'tr-TR'},
+  {name:'Russia',flag:'🇷🇺',code:'RU',currency:'RUB',symbol:'₽',locale:'ru-RU'},
+  {name:'Pakistan',flag:'🇵🇰',code:'PK',currency:'PKR',symbol:'₨',locale:'ur-PK'},
+  {name:'Bangladesh',flag:'🇧🇩',code:'BD',currency:'BDT',symbol:'৳',locale:'bn-BD'},
+  {name:'Philippines',flag:'🇵🇭',code:'PH',currency:'PHP',symbol:'₱',locale:'en-PH'},
+  {name:'Indonesia',flag:'🇮🇩',code:'ID',currency:'IDR',symbol:'Rp',locale:'id-ID'},
+  {name:'Malaysia',flag:'🇲🇾',code:'MY',currency:'MYR',symbol:'RM',locale:'ms-MY'},
+  {name:'Thailand',flag:'🇹🇭',code:'TH',currency:'THB',symbol:'฿',locale:'th-TH'},
+  {name:'Vietnam',flag:'🇻🇳',code:'VN',currency:'VND',symbol:'₫',locale:'vi-VN'},
+  {name:'Ghana',flag:'🇬🇭',code:'GH',currency:'GHS',symbol:'₵',locale:'en-GH'},
+  {name:'Ethiopia',flag:'🇪🇹',code:'ET',currency:'ETB',symbol:'Br',locale:'am-ET'},
+  {name:'Tanzania',flag:'🇹🇿',code:'TZ',currency:'TZS',symbol:'TSh',locale:'sw-TZ'},
+  {name:'Israel',flag:'🇮🇱',code:'IL',currency:'ILS',symbol:'₪',locale:'he-IL'},
+  {name:'Portugal',flag:'🇵🇹',code:'PT',currency:'EUR',symbol:'€',locale:'pt-PT'},
+  {name:'Greece',flag:'🇬🇷',code:'GR',currency:'EUR',symbol:'€',locale:'el-GR'},
+  {name:'Czech Republic',flag:'🇨🇿',code:'CZ',currency:'CZK',symbol:'Kč',locale:'cs-CZ'},
+  {name:'Hungary',flag:'🇭🇺',code:'HU',currency:'HUF',symbol:'Ft',locale:'hu-HU'},
+  {name:'Romania',flag:'🇷🇴',code:'RO',currency:'RON',symbol:'lei',locale:'ro-RO'},
+  {name:'Ukraine',flag:'🇺🇦',code:'UA',currency:'UAH',symbol:'₴',locale:'uk-UA'},
+  {name:'Iran',flag:'🇮🇷',code:'IR',currency:'IRR',symbol:'﷼',locale:'fa-IR'},
+  {name:'Iraq',flag:'🇮🇶',code:'IQ',currency:'IQD',symbol:'ع.د',locale:'ar-IQ'},
+  {name:'Morocco',flag:'🇲🇦',code:'MA',currency:'MAD',symbol:'MAD',locale:'fr-MA'},
+  {name:'Algeria',flag:'🇩🇿',code:'DZ',currency:'DZD',symbol:'دج',locale:'ar-DZ'},
+];
+
+let selectedCountry = null;
+let payMethod = 'cash';
+let highlightedIndex = -1;
+let filteredList = [...COUNTRIES];
+
+// ─── Country search ───
+function renderDropdown(list) {
+  const dd = document.getElementById('countryDropdown');
+  if (!list.length) { dd.innerHTML = '<div class="country-option" style="color:var(--ink3)">No results</div>'; return; }
+  dd.innerHTML = list.map((c,i) => `
+    <div class="country-option${selectedCountry && selectedCountry.code===c.code?' selected':''}" data-index="${i}" onclick="selectCountry('${c.code}')">
+      <span class="country-flag">${c.flag}</span>
+      <span class="country-name">${c.name}</span>
+      <span class="country-currency-tag">${c.currency} ${c.symbol}</span>
+    </div>`).join('');
+}
+
+function filterCountries() {
+  const q = document.getElementById('countrySearch').value.toLowerCase().trim();
+  filteredList = q ? COUNTRIES.filter(c => c.name.toLowerCase().includes(q) || c.currency.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)) : [...COUNTRIES];
+  highlightedIndex = -1;
+  renderDropdown(filteredList);
+}
+
+function openDropdown() {
+  filterCountries();
+  document.getElementById('countryDropdown').classList.add('open');
+}
+
+function closeDropdownDelayed() { setTimeout(() => document.getElementById('countryDropdown').classList.remove('open'), 200); }
+
+// Keyboard navigation
+document.getElementById('countrySearch').addEventListener('keydown', e => {
+  const dd = document.getElementById('countryDropdown');
+  const items = dd.querySelectorAll('.country-option');
+  if (e.key === 'ArrowDown') { e.preventDefault(); highlightedIndex = Math.min(highlightedIndex+1, items.length-1); updateHighlight(items); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); highlightedIndex = Math.max(highlightedIndex-1, 0); updateHighlight(items); }
+  else if (e.key === 'Enter' && highlightedIndex >= 0) { e.preventDefault(); if (filteredList[highlightedIndex]) selectCountry(filteredList[highlightedIndex].code); }
+  else if (e.key === 'Escape') dd.classList.remove('open');
+});
+
+function updateHighlight(items) {
+  items.forEach((el,i) => el.classList.toggle('highlighted', i === highlightedIndex));
+  if (items[highlightedIndex]) items[highlightedIndex].scrollIntoView({ block:'nearest' });
+}
+
+function selectCountry(code) {
+  selectedCountry = COUNTRIES.find(c => c.code === code);
+  if (!selectedCountry) return;
+
+  // Update display
+  document.getElementById('selFlag').textContent = selectedCountry.flag;
+  document.getElementById('selName').textContent = selectedCountry.name;
+  document.getElementById('selCurrency').textContent = `${selectedCountry.currency} · ${selectedCountry.symbol}`;
+
+  // Show selected display, hide search
+  document.getElementById('countrySearchBox').style.display = 'none';
+  document.getElementById('selectedCountryDisplay').style.display = 'flex';
+  document.getElementById('countryDropdown').classList.remove('open');
+
+  // Update all currency prefixes
+  ['currPre','currPre2','currPre3','currPre4','currPre5','currPre6','currPre7'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = selectedCountry.symbol;
+  });
+}
+
+function changeCountry() {
+  document.getElementById('selectedCountryDisplay').style.display = 'none';
+  document.getElementById('countrySearchBox').style.display = 'block';
+  const s = document.getElementById('countrySearch');
+  s.value = '';
+  filterCountries();
+  s.focus();
+}
+
+// Example chips
+function setExample(el) {
+  const text = el.textContent.replace(/^[^\s]+\s/, '');
+  document.getElementById('purchaseItem').value = text;
+  document.querySelectorAll('.example-chip').forEach(c => c.style.background = '');
+  el.style.background = 'var(--copper-bg)';
+  el.style.borderColor = 'var(--copper)';
+  el.style.color = 'var(--copper)';
+}
+
+// Payment tabs
+function selectPayTab(method) {
+  payMethod = method;
+  ['cash','financing'].forEach(m => {
+    document.getElementById('tab-'+m).classList.toggle('active', m === method);
+  });
+  document.getElementById('loanOptions').style.display = method === 'financing' ? 'block' : 'none';
+}
+
+// Credit bar
+function updateCreditBar() {
+  const score = parseInt(document.getElementById('creditScore').value) || 0;
+  const fill = document.getElementById('scoreBarFill');
+  const lbl = document.getElementById('scoreLabelText');
+  if (!score) { fill.style.width='0%'; lbl.textContent=''; return; }
+  const pct = Math.min(100, Math.max(0, ((score-300)/550)*100));
+  fill.style.width = pct+'%';
+  let rating, color;
+  if (score<580){rating='Poor';color=var_red}
+  else if(score<670){rating='Fair';color=var_amber}
+  else if(score<740){rating='Good';color='#2e8a5a'}
+  else if(score<800){rating='Very Good';color=var_green}
+  else{rating='Exceptional';color='#1a4a8c'}
+  fill.style.background = color;
+  lbl.textContent = `${score} — ${rating}`;
+  lbl.style.color = color;
+}
+const var_red='#a83232', var_amber='#c47d1a', var_green='#246040';
+
+// ═══════════════════════════════════════════
+// FORMATTING
+// ═══════════════════════════════════════════
+function fmt(n) {
+  const sym = selectedCountry ? selectedCountry.symbol : '$';
+  const locale = selectedCountry ? selectedCountry.locale : 'en-US';
+  const currency = selectedCountry ? selectedCountry.currency : 'USD';
+  if (!isFinite(n)) return sym + '—';
+  try {
+    return new Intl.NumberFormat(locale, {style:'currency', currency, maximumFractionDigits: Math.abs(n) < 100 ? 2 : 0}).format(n);
+  } catch(e) {
+    if (Math.abs(n) >= 1e9) return sym + (n/1e9).toFixed(1) + 'B';
+    if (Math.abs(n) >= 1e6) return sym + (n/1e6).toFixed(1) + 'M';
+    if (Math.abs(n) >= 1000) return sym + (n/1000).toFixed(1) + 'K';
+    return sym + Math.round(n).toLocaleString();
+  }
+}
+
+function fmtPct(n) { return n.toFixed(1) + '%'; }
+
+// ═══════════════════════════════════════════
+// FLASH VALIDATION
+// ═══════════════════════════════════════════
+function flashInput(id, msg) {
+  const el = document.getElementById(id);
+  el.style.borderColor = 'var(--red)';
+  el.style.boxShadow = '0 0 0 3px rgba(158,46,46,.15)';
+  el.focus();
+  setTimeout(() => { el.style.borderColor=''; el.style.boxShadow=''; }, 2000);
+}
+
+// ═══════════════════════════════════════════
+// MAIN ANALYZE
+// ═══════════════════════════════════════════
+function analyze() {
+  const income    = parseFloat(document.getElementById('income').value)    || 0;
+  const expenses  = parseFloat(document.getElementById('expenses').value)  || 0;
+  const savings   = parseFloat(document.getElementById('savings').value)   || 0;
+  const debt      = parseFloat(document.getElementById('debt').value)      || 0;
+  const price     = parseFloat(document.getElementById('price').value)     || 0;
+  const downPay   = parseFloat(document.getElementById('downPayment').value)||0;
+  const creditRaw = parseInt(document.getElementById('creditScore').value) || 0;
+  const savGoal   = parseFloat(document.getElementById('savingsGoal').value)||0;
+  const loanTerm  = parseInt(document.getElementById('loanTerm').value)    || 60;
+  const loanRate  = parseFloat(document.getElementById('loanRate').value)  || 7;
+  const item      = document.getElementById('purchaseItem').value.trim()   || 'this purchase';
+
+  if (!income) { flashInput('income'); return; }
+  if (!price)  { flashInput('price');  return; }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  document.getElementById('btnText').textContent = 'Analysing…';
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('btnArrow').style.display = 'none';
+
+  setTimeout(() => {
+    btn.disabled = false;
+    document.getElementById('btnText').textContent = 'Analyse My Purchase';
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('btnArrow').style.display = '';
+    renderResults({income, expenses, savings, debt, price, downPay, creditRaw, savGoal, loanTerm, loanRate, item});
+  }, 800);
+}
+
+function renderResults(d) {
+  const {income, expenses, savings, debt, price, downPay, creditRaw, savGoal, loanTerm, loanRate, item} = d;
+
+  // ── Core maths ──
+  const disposable     = income - expenses - debt;
+  const emergFundNeed  = expenses * 3;
+  const loanPrincipal  = Math.max(0, price - downPay);
+  let monthlyPayment   = 0;
+
+  if (payMethod === 'financing' && loanPrincipal > 0) {
+    const r = (loanRate/100) / 12;
+    monthlyPayment = r > 0
+      ? loanPrincipal * (r * Math.pow(1+r, loanTerm)) / (Math.pow(1+r, loanTerm) - 1)
+      : loanPrincipal / loanTerm;
+  }
+
+  const totalDebtAfter = debt + (payMethod==='financing' ? monthlyPayment : 0);
+  const dti            = income > 0 ? (totalDebtAfter / income) * 100 : 0;
+  const savAfter       = payMethod==='cash' ? savings - price : savings - downPay;
+  const priceToIncome  = income > 0 ? price / income : 0;
+  const priceToSavings = savings > 0 ? price / savings : Infinity;
+  const totalLoanCost  = monthlyPayment * loanTerm;
+  const interestTotal  = totalLoanCost - loanPrincipal;
+
+  // ── Affordability score ──
+  let score = 100;
+  if (disposable <= 0) score -= 40;
+  else if (disposable < income * 0.1) score -= 20;
+  else if (disposable < income * 0.2) score -= 10;
+
+  if (priceToIncome > 24) score -= 30;
+  else if (priceToIncome > 12) score -= 20;
+  else if (priceToIncome > 6)  score -= 12;
+  else if (priceToIncome > 3)  score -= 5;
+
+  if (dti > 50) score -= 25;
+  else if (dti > 43) score -= 18;
+  else if (dti > 36) score -= 10;
+  else if (dti > 28) score -= 4;
+
+  if (savAfter < 0) score -= 30;
+  else if (savAfter < emergFundNeed) score -= 15;
+  else if (savAfter < emergFundNeed * 2) score -= 5;
+
+  if (creditRaw > 0) {
+    if (creditRaw < 580) score -= 15;
+    else if (creditRaw < 670) score -= 7;
+    else if (creditRaw >= 740) score += 5;
+    else if (creditRaw >= 800) score += 8;
+  }
+
+  if (savGoal > 0 && disposable < savGoal + (payMethod==='financing' ? monthlyPayment : 0)) score -= 10;
+  if (item.toLowerCase().includes('invest')) score += 8;
+  if (item.toLowerCase().includes('holiday') || item.toLowerCase().includes('vacation')) score -= 5;
+
+  score = Math.max(0, Math.min(100, Math.round(score)));
+
+  // ── Verdict ──
+  let verdict, emoji, tag, desc, vClass;
+  if (score >= 70) {
+    verdict = `Yes — you can afford ${item}`;
+    emoji = '✅'; tag = 'Safe Purchase'; vClass = 'safe';
+    desc = `Your financial position comfortably supports this purchase. Review the analysis below for the full picture.`;
+  } else if (score >= 45) {
+    verdict = `Proceed carefully with ${item}`;
+    emoji = '⚠️'; tag = 'Borderline Purchase'; vClass = 'caution';
+    desc = `This purchase is within reach, but it puts meaningful pressure on your finances. The details below explain what to watch.`;
+  } else {
+    verdict = `Not advisable — ${item} right now`;
+    emoji = '🚫'; tag = 'High Financial Risk'; vClass = 'risky';
+    desc = `Based on your numbers, this purchase could seriously strain your finances. Consider the alternatives in the analysis below.`;
+  }
+
+  document.getElementById('verdictCard').className = 'verdict ' + vClass;
+  document.getElementById('verdictEmoji').textContent = emoji;
+  document.getElementById('verdictTag').textContent = tag;
+  document.getElementById('verdictTitle').textContent = verdict;
+  document.getElementById('verdictDesc').textContent = desc;
+
+  // Score ring
+  const arcEl = document.getElementById('scoreArc');
+  const circumference = 2 * Math.PI * 22; // ≈ 138.2
+  const offset = circumference - (score / 100) * circumference;
+  arcEl.style.strokeDashoffset = offset;
+  arcEl.style.stroke = score >= 70 ? 'var(--green-l)' : score >= 45 ? '#e09a28' : 'var(--red-l)';
+  document.getElementById('scoreRingVal').textContent = score;
+
+  // Score chips
+  const chips = [
+    {label:`DTI ${fmtPct(dti)}`, color: dti<36?'var(--green-l)':dti<43?'#e09a28':'var(--red-l)'},
+    {label:`Free cash ${fmt(Math.max(0,disposable))}/mo`, color: disposable>income*0.2?'var(--green-l)':disposable>0?'#e09a28':'var(--red-l)'},
+    {label:`Savings after: ${fmt(savAfter)}`, color: savAfter>=emergFundNeed?'var(--green-l)':savAfter>=0?'#e09a28':'var(--red-l)'},
+  ];
+  document.getElementById('scoreChips').innerHTML = chips.map(c =>
+    `<div class="score-chip"><div class="score-chip-dot" style="background:${c.color}"></div>${c.label}</div>`).join('');
+
+  // ── Metrics ──
+  const sym = selectedCountry ? selectedCountry.symbol : '$';
+  const metricData = [
+    {
+      label:'Disposable Income',
+      val: fmt(disposable),
+      sub: disposable>0 ? `${fmtPct(disposable/income*100)} of income free` : 'Budget is in deficit',
+      pct: Math.min(100, Math.max(0, disposable/income*100)),
+      color: disposable>income*0.2?'var(--green-l)':disposable>0?'#e09a28':'var(--red-l)'
+    },
+    {
+      label:'Debt-to-Income',
+      val: fmtPct(dti),
+      sub: dti<28?'Excellent (<28%)':dti<36?'Good (28–36%)':dti<43?'Caution (36–43%)':'High risk (>43%)',
+      pct: Math.min(100, dti),
+      color: dti<36?'var(--green-l)':dti<43?'#e09a28':'var(--red-l)'
+    },
+    {
+      label:'Price vs Income',
+      val: priceToIncome.toFixed(1)+'× income',
+      sub:`${priceToIncome.toFixed(1)} months of take-home`,
+      pct: Math.min(100, priceToIncome/20*100),
+      color: priceToIncome<=3?'var(--green-l)':priceToIncome<=8?'#e09a28':'var(--red-l)'
+    },
+    {
+      label:'Savings After',
+      val: fmt(savAfter),
+      sub: savAfter>=emergFundNeed?'Emergency fund intact':savAfter>=0?'Below 3-month fund':'Would go negative',
+      pct: savings>0?Math.min(100,Math.max(0,savAfter/savings*100)):0,
+      color: savAfter>=emergFundNeed?'var(--green-l)':savAfter>=0?'#e09a28':'var(--red-l)'
+    },
+    payMethod==='financing'
+      ? {
+          label:'Monthly Repayment',
+          val: fmt(monthlyPayment),
+          sub:`Over ${loanTerm} months at ${loanRate}% APR`,
+          pct: Math.min(100, monthlyPayment/income*100),
+          color: monthlyPayment/income<0.15?'var(--green-l)':monthlyPayment/income<0.25?'#e09a28':'var(--red-l)'
+        }
+      : {
+          label:'One-Time Payment',
+          val: fmt(price),
+          sub:`${savings>0?fmtPct(price/savings*100)+' of your savings':'No savings on record'}`,
+          pct: savings>0?Math.min(100,price/savings*100):0,
+          color: savings>0&&price<savings*0.3?'var(--green-l)':price<savings?'#e09a28':'var(--red-l)'
+        },
+    {
+      label:'Emergency Fund',
+      val: fmt(emergFundNeed),
+      sub:`3-month target (you have ${fmt(savAfter)})`,
+      pct: Math.min(100, savAfter>0?(savAfter/emergFundNeed*100):0),
+      color: savAfter>=emergFundNeed?'var(--green-l)':savAfter>0?'#e09a28':'var(--red-l)'
+    },
+  ];
+
+  document.getElementById('metricsGrid').innerHTML = metricData.map(m => `
+    <div class="metric">
+      <div class="metric-label">${m.label}</div>
+      <div class="metric-val">${m.val}</div>
+      <div class="metric-sub">${m.sub}</div>
+      <div class="metric-bar"><div class="metric-bar-fill" style="width:${m.pct}%;background:${m.color}"></div></div>
+    </div>`).join('');
+
+  // ── Advice ──
+  document.getElementById('adviceForItem').textContent = `Analysis for: ${item}`;
+  const adviceList = buildAdvice({income, expenses, savings, debt, price, downPay, creditRaw, savGoal, loanTerm, loanRate, item},
+    {disposable, emergFundNeed, dti, priceToIncome, savAfter, monthlyPayment, totalLoanCost, interestTotal, score});
+  document.getElementById('adviceItems').innerHTML = adviceList.map(a => `
+    <div class="advice-item ${a.type}">
+      <div class="advice-icon">${a.icon}</div>
+      <div>
+        <div class="advice-title">${a.title}</div>
+        <div class="advice-body">${a.body}</div>
+      </div>
+    </div>`).join('');
+
+  // Show results
+  document.getElementById('resultsSection').classList.add('show');
+  setTimeout(() => document.getElementById('resultsSection').scrollIntoView({behavior:'smooth', block:'start'}), 100);
+}
+
+// ═══════════════════════════════════════════
+// ADVICE ENGINE
+// ═══════════════════════════════════════════
+function buildAdvice(inp, calc) {
+  const {income, expenses, savings, debt, price, downPay, creditRaw, savGoal, loanTerm, loanRate, item} = inp;
+  const {disposable, emergFundNeed, dti, priceToIncome, savAfter, monthlyPayment, totalLoanCost, interestTotal, score} = calc;
+  const items = [];
+  const itemLower = item.toLowerCase();
+
+  // 1. Overall verdict detail
+  if (score >= 70) {
+    items.push({type:'positive', icon:'💚', title:'Your finances support this purchase',
+      body:`With ${fmt(disposable)} in monthly disposable income and a ${fmtPct(dti)} debt-to-income ratio, you're in a solid position. You still meet responsible financial benchmarks after this purchase.`});
+  } else if (score >= 45) {
+    items.push({type:'warning', icon:'⚠️', title:'This purchase is a stretch',
+      body:`While technically possible, this purchase will put real pressure on your budget. If anything unexpected happens — a job change, medical bill, car repair — you could find yourself in difficulty.`});
+  } else {
+    items.push({type:'negative', icon:'🛑', title:'This purchase poses serious financial risk',
+      body:`Your current income, expenses, and savings don't leave enough headroom for this purchase. Taking it on now could leave you without a safety net or in unsustainable debt.`});
+  }
+
+  // 2. Emergency fund
+  if (savAfter < 0) {
+    items.push({type:'negative', icon:'🏦', title:'You would go into the negative',
+      body:`This purchase costs ${fmt(price)}, but you only have ${fmt(savings)} in savings. You'd be short by ${fmt(Math.abs(savAfter))} — meaning you'd need to borrow or use credit just to complete it.`});
+  } else if (savAfter < emergFundNeed) {
+    items.push({type:'warning', icon:'🛡️', title:'Emergency fund would be depleted',
+      body:`After the ${payMethod==='financing'?'down payment':'purchase'}, you'd have ${fmt(savAfter)} left — ${fmt(emergFundNeed-savAfter)} short of the recommended 3-month emergency fund of ${fmt(emergFundNeed)}. One unexpected event could force you into debt.`});
+  } else {
+    items.push({type:'positive', icon:'🛡️', title:'Emergency fund remains intact',
+      body:`You'd still have ${fmt(savAfter)} after this purchase — well above your 3-month emergency cushion of ${fmt(emergFundNeed)}. That's a healthy financial buffer.`});
+  }
+
+  // 3. DTI
+  if (dti > 43) {
+    items.push({type:'negative', icon:'📊', title:'Debt-to-income ratio is dangerously high',
+      body:`At ${fmtPct(dti)} DTI, most lenders will decline new loan applications. The recommended maximum is 43%, and for healthy finances, 36%. Focus on reducing existing debt before taking on more.`});
+  } else if (dti > 36) {
+    items.push({type:'warning', icon:'📊', title:'Debt load is getting heavy',
+      body:`Your ${fmtPct(dti)} DTI is in the caution zone. You may qualify for financing, but at higher interest rates. Lenders prefer borrowers under 36% DTI.`});
+  } else if (dti > 0) {
+    items.push({type:'positive', icon:'📊', title:'Debt-to-income is healthy',
+      body:`A ${fmtPct(dti)} DTI is within the safe zone. This means you should have no trouble qualifying for financing at competitive rates if needed.`});
+  }
+
+  // 4. Financing-specific
+  if (payMethod === 'financing') {
+    items.push({type:'info', icon:'📋', title:`Loan breakdown: ${fmt(monthlyPayment)}/month`,
+      body:`On a ${loanTerm}-month loan at ${loanRate}% APR, you'd pay ${fmt(totalLoanCost)} in total — that's ${fmt(interestTotal)} in interest on top of the ${fmt(price)} purchase price. ${interestTotal>price*0.3?'That\'s a significant premium — consider a shorter term or larger deposit to reduce this.':loanRate>10?'Consider shopping around for a lower rate.':'The financing cost is reasonable given current rates.'}`});
+
+    if (monthlyPayment > disposable * 0.5) {
+      items.push({type:'warning', icon:'💸', title:'Monthly payment is a large share of your free cash',
+        body:`The ${fmt(monthlyPayment)}/month repayment is ${fmtPct(monthlyPayment/Math.max(1,disposable)*100)} of your disposable income. This leaves little margin for other savings or emergencies.`});
+    }
+    if (downPay < price * 0.1) {
+      items.push({type:'warning', icon:'⬇️', title:'Consider a larger deposit',
+        body:`A deposit under 10% means you're financing almost the full purchase price. A larger deposit (ideally 20%+) reduces your monthly payment, total interest, and lending risk.`});
+    }
+  }
+
+  // 5. Credit score
+  if (creditRaw > 0) {
+    if (creditRaw < 580) {
+      items.push({type:'negative', icon:'💳', title:'Poor credit score will limit your options',
+        body:`A score of ${creditRaw} is in the poor range. Many lenders will decline applications, and those who accept may charge 15–25%+ APR, dramatically increasing the true cost of this purchase.`});
+    } else if (creditRaw < 670) {
+      items.push({type:'warning', icon:'💳', title:'Fair credit — expect higher rates',
+        body:`With a ${creditRaw} score, you can access financing but at a premium. Rates 3–8% higher than best-available are common. Improving your score before financing could save you thousands.`});
+    } else if (creditRaw >= 740) {
+      items.push({type:'positive', icon:'💳', title:`Strong credit score (${creditRaw}) — best rates available`,
+        body:`Your credit score qualifies you for lenders' most competitive rates. If financing, you should be able to secure near-best-in-market terms, keeping the total cost of this purchase down.`});
+    }
+  }
+
+  // 6. Savings goal impact
+  if (savGoal > 0) {
+    const remainAfterGoalAndPayment = disposable - savGoal - (payMethod==='financing' ? monthlyPayment : 0);
+    if (remainAfterGoalAndPayment < 0) {
+      items.push({type:'warning', icon:'🎯', title:'This purchase conflicts with your savings goal',
+        body:`After your ${fmt(savGoal)}/month savings goal${payMethod==='financing'?` and the ${fmt(monthlyPayment)}/month repayment`:''}  your budget would be short by ${fmt(Math.abs(remainAfterGoalAndPayment))}/month. You'd need to pause saving or cut other expenses.`});
+    } else {
+      items.push({type:'positive', icon:'🎯', title:'Savings goal can still be met',
+        body:`Even with this purchase, you'd have ${fmt(remainAfterGoalAndPayment)} left after your ${fmt(savGoal)}/month savings goal. Your long-term financial plan remains on track.`});
+    }
+  }
+
+  // 7. Item-specific advice
+  if (itemLower.includes('car') || itemLower.includes('vehicle') || itemLower.includes('auto')) {
+    items.push({type:'neutral', icon:'🚗', title:'Car buying: the 20/4/10 rule',
+      body:`Financial best practice: put 20%+ down, finance for 4 years or less, and keep total car costs (payment + insurance + fuel) under 10% of gross monthly income. Don't forget ongoing costs — insurance, fuel, servicing, and tyres can add ${selectedCountry?fmt(income*0.05):'significant costs'}/month.`});
+  } else if (itemLower.includes('house') || itemLower.includes('home') || itemLower.includes('apartment') || itemLower.includes('flat')) {
+    items.push({type:'neutral', icon:'🏠', title:'Home buying: true cost benchmarks',
+      body:`Aim to keep mortgage payments under 28% of gross income. But the true cost of homeownership includes property taxes (~1–2%/year), insurance, maintenance (~1%/year), and possible HOA/service charges. Total annual ownership costs can be 30–50% higher than the mortgage alone.`});
+  } else if (itemLower.includes('holiday') || itemLower.includes('vacation') || itemLower.includes('travel') || itemLower.includes('trip')) {
+    items.push({type:'warning', icon:'✈️', title:'Holidays are non-recoverable expenses',
+      body:`Unlike a car or home, travel generates no lasting asset. Best practice: fund holidays from a dedicated savings pocket — never from emergency funds or borrowed money. A holiday bought on debt can end up costing double once interest is paid.`});
+  } else if (itemLower.includes('invest') || itemLower.includes('stock') || itemLower.includes('crypto') || itemLower.includes('fund')) {
+    items.push({type:'info', icon:'📈', title:'Investment purchasing: risk considerations',
+      body:`Only invest money you won't need for 3+ years. Before investing, ensure you have: (1) zero high-interest debt, (2) a 3–6 month emergency fund, and (3) adequate insurance. Diversify and consider tax-advantaged accounts first.`});
+  } else if (itemLower.includes('laptop') || itemLower.includes('phone') || itemLower.includes('iphone') || itemLower.includes('computer') || itemLower.includes('electronic')) {
+    items.push({type:'neutral', icon:'💻', title:'Electronics depreciate fast',
+      body:`Consumer electronics lose 20–40% of value in year one. Consider: (1) whether a refurbished or last-generation model meets your needs at 30–50% less, and (2) whether your employer or insurer covers work-related devices.`});
+  }
+
+  // 8. Actionable recommendation
+  if (score < 45) {
+    const monthsNeeded = disposable > 0
+      ? Math.ceil((emergFundNeed * 1.5 + price * 0.2 - savings) / Math.max(1, disposable))
+      : 0;
+    if (monthsNeeded > 0 && monthsNeeded < 36) {
+      items.push({type:'neutral', icon:'🗓️', title:`Consider waiting ${Math.min(24,monthsNeeded)} months`,
+        body:`By setting aside ${fmt(Math.min(disposable*0.5, price/Math.max(1,monthsNeeded)))}/month, you could build a position that makes this purchase safe in roughly ${Math.min(24,monthsNeeded)} months — with a full emergency fund and a meaningful deposit.`});
+    } else {
+      items.push({type:'neutral', icon:'🔍', title:'Look for a more affordable alternative',
+        body:`Given your current finances, consider whether a less expensive version of this purchase — or deferring until income grows or debts are cleared — would achieve the same goal with far less financial risk.`});
+    }
+  } else if (score < 70) {
+    items.push({type:'neutral', icon:'💡', title:'How to make this purchase safer',
+      body:`Three things that would significantly improve this picture: (1) pay down existing debt to reduce your DTI, (2) save an extra ${fmt(Math.max(0, emergFundNeed-savAfter))} to fully fund your emergency buffer, or (3) increase your deposit by 10–20% to reduce monthly payments.`});
+  }
+
+  return items.slice(0, 9);
+}
+
+// Recalculate
+function recalculate() {
+  document.getElementById('resultsSection').classList.remove('show');
+  setTimeout(() => document.getElementById('formCard').scrollIntoView({behavior:'smooth', block:'start'}), 100);
+}
+
+// Enter key
+document.addEventListener('keydown', e => {
+  if (e.key==='Enter' && !e.shiftKey && document.activeElement.tagName==='INPUT' && document.activeElement.id !== 'countrySearch') analyze();
+});
+
+// Init dropdown with all countries
+renderDropdown(COUNTRIES);
+</script>
+</body>
+</html>
